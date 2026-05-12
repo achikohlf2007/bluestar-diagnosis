@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>食べ物・おうちケア診断 | Blue Star</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1208;
+    --deep: #231a0a;
+    --brown: #7a4020;
+    --accent: #c0392b;
+    --beige: #d4b896;
+    --gold: #c9a060;
+    --light: #f5ede0;
+    --muted: rgba(212,184,150,0.6);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: #1a1208 !important; }
+  body {
+    background: #1a1208 !important;
+    color: #f5ede0 !important;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(212,184,150,0.35) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.15) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 60%, rgba(212,184,150,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.12) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 70%, rgba(212,184,150,0.2) 0%, transparent 100%),
+      radial-gradient(2px 2px at 75% 40%, rgba(192,57,43,0.18) 0%, transparent 100%),
+      radial-gradient(2px 2px at 25% 55%, rgba(212,184,150,0.2) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 60px 0 40px;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(26px, 6vw, 36px);
+    font-weight: 300;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s ease forwards;
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 28px auto;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s ease forwards;
+  }
+
+  .progress-wrap {
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s ease forwards;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7a4020, #c0392b);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .question-card {
+    background: linear-gradient(145deg, #2a1a08, #1a1005);
+    border: 1px solid rgba(192,57,43,0.25);
+    border-radius: 16px;
+    padding: 36px 28px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  .q-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.7;
+    margin-bottom: 28px;
+    letter-spacing: 0.02em;
+    color: var(--light);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212,184,150,0.15);
+    border-radius: 10px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--light);
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(192,57,43,0.12), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .option:hover::before, .option.selected::before { opacity: 1; }
+
+  .option:hover, .option.selected {
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .option.selected { background: rgba(192,57,43,0.12); }
+
+  .option-letter {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgba(192,57,43,0.5);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    font-size: 11px;
+    margin-right: 12px;
+    color: var(--accent);
+    vertical-align: middle;
+  }
+
+  .btn-next {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #7a4020, #c0392b);
+    border: none;
+    border-radius: 10px;
+    color: var(--light);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .btn-next.active {
+    opacity: 1;
+    pointer-events: auto;
+    box-shadow: 0 8px 30px rgba(192,57,43,0.3);
+  }
+
+  .btn-next.active:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(192,57,43,0.4);
+  }
+
+  .result-wrap { display: none; animation: fadeUp 0.8s ease forwards; }
+
+  .result-header { text-align: center; padding: 20px 0 36px; }
+
+  .result-badge { font-size: 64px; margin-bottom: 16px; display: block; }
+
+  .result-type {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .result-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(30px, 7vw, 42px);
+    font-weight: 300;
+    margin-bottom: 8px;
+    color: var(--light);
+  }
+
+  .result-card {
+    background: linear-gradient(145deg, #2a1a08, #1a1005);
+    border: 1px solid rgba(192,57,43,0.25);
+    border-radius: 16px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+  }
+
+  .result-section-title {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .result-desc {
+    font-size: 15px;
+    line-height: 1.9;
+    color: rgba(245,237,224,0.85);
+    margin-bottom: 24px;
+  }
+
+  /* Goal tabs */
+  .goal-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .goal-tab {
+    padding: 8px 18px;
+    border: 1px solid rgba(192,57,43,0.3);
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .goal-tab.active {
+    background: rgba(192,57,43,0.2);
+    border-color: var(--accent);
+    color: var(--light);
+  }
+
+  .goal-content { display: none; }
+  .goal-content.active { display: block; }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .food-card {
+    background: rgba(192,57,43,0.08);
+    border: 1px solid rgba(192,57,43,0.15);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .food-card-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .food-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .food-list li {
+    font-size: 13px;
+    color: rgba(245,237,224,0.85);
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .food-list li::before {
+    content: '·';
+    position: absolute;
+    left: 4px;
+    color: var(--gold);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .care-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .care-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 14px;
+    color: rgba(245,237,224,0.85);
+    padding: 12px 14px;
+    background: rgba(212,184,150,0.05);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    line-height: 1.6;
+  }
+
+  .avoid-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .avoid-list li {
+    font-size: 13px;
+    color: rgba(245,237,224,0.7);
+    padding: 10px 14px;
+    border: 1px solid rgba(192,57,43,0.2);
+    border-radius: 8px;
+    position: relative;
+    padding-left: 32px;
+  }
+
+  .avoid-list li::before {
+    content: '×';
+    position: absolute;
+    left: 12px;
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  .cta-card {
+    background: linear-gradient(135deg, rgba(192,57,43,0.15), rgba(122,64,32,0.15));
+    border: 1px solid rgba(201,160,96,0.35);
+    border-radius: 16px;
+    padding: 32px 28px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .cta-text {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .btn-cta {
+    display: inline-block;
+    padding: 16px 36px;
+    background: linear-gradient(135deg, var(--brown), var(--accent));
+    border: none;
+    border-radius: 8px;
+    color: var(--light);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .btn-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(192,57,43,0.4);
+  }
+
+  .btn-retry {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid rgba(212,184,150,0.2);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 12px;
+  }
+
+  .btn-retry:hover {
+    border-color: rgba(212,184,150,0.4);
+    color: var(--light);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header" id="headerSection">
+    <div class="logo">Blue Star × Food & Home Care</div>
+    <h1 class="title">食べ物・おうちケア<br>体質タイプ診断</h1>
+    <p class="subtitle">あなたの食習慣や体の状態から<br>ダイエット・美肌に効く食べ方とおうちケアをご提案します。</p>
+    <div class="divider"></div>
+    <p class="subtitle">今のあなたに正直に答えてください。</p>
+  </div>
+
+  <div id="quizSection">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressText">Q1 / 10</span>
+        <span id="progressPercent">10%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:10%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="q-number" id="qNumber">Question 01</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsWrap"></div>
+    </div>
+
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">次の質問へ</button>
+  </div>
+
+  <div class="result-wrap" id="resultSection"></div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: "普段の食事、どんなパターンが多いですか？",
+    options: [
+      { text: "炭水化物多め・パンやご飯が欠かせない", scores: [3,0,0,0,1] },
+      { text: "肉や脂っこいものが好き", scores: [0,3,0,1,0] },
+      { text: "甘いものが止まらない", scores: [1,0,3,0,1] },
+      { text: "野菜は食べてるけど量が少ない気がする", scores: [0,0,0,3,1] },
+      { text: "食事がバラバラ・不規則になりがち", scores: [1,1,1,1,2] }
+    ]
+  },
+  {
+    text: "今の肌の状態で一番気になるのは？",
+    options: [
+      { text: "乾燥・粉ふき・つっぱり感", scores: [0,0,3,1,0] },
+      { text: "テカリ・毛穴・ニキビ", scores: [0,3,0,1,1] },
+      { text: "くすみ・暗い・透明感がない", scores: [1,0,1,3,0] },
+      { text: "シワ・たるみ・ハリがない", scores: [0,0,2,0,3] },
+      { text: "全体的にバランスが悪い", scores: [1,1,1,1,2] }
+    ]
+  },
+  {
+    text: "体型や体のお悩みで気になるのは？",
+    options: [
+      { text: "食べると太りやすい・代謝が低い", scores: [3,0,0,1,0] },
+      { text: "むくみやすい・水分が溜まりやすい", scores: [0,0,0,3,1] },
+      { text: "脂肪が落ちにくい・特に下半身", scores: [0,3,0,1,1] },
+      { text: "体重より体型・引き締めたい", scores: [1,1,0,0,3] },
+      { text: "食べていないのに痩せない", scores: [2,0,1,2,1] }
+    ]
+  },
+  {
+    text: "水分補給、どんな感じですか？",
+    options: [
+      { text: "水よりジュースやコーヒーが多い", scores: [2,1,1,0,0] },
+      { text: "あまり飲まない・のどが渇かない", scores: [0,0,0,3,1] },
+      { text: "水はよく飲むけどむくむ", scores: [0,0,0,2,2] },
+      { text: "水をしっかり飲んでいる", scores: [0,0,1,0,1] },
+      { text: "気にしたことがない", scores: [1,1,1,1,1] }
+    ]
+  },
+  {
+    text: "睡眠と疲れについて当てはまるのは？",
+    options: [
+      { text: "寝ても疲れが取れない", scores: [0,0,2,2,1] },
+      { text: "寝つきが悪い・眠りが浅い", scores: [1,1,2,0,1] },
+      { text: "夜食や寝る前に食べることが多い", scores: [2,1,0,0,1] },
+      { text: "睡眠は十分・疲れにくい", scores: [0,0,0,0,1] },
+      { text: "ストレスで食べ過ぎてしまう", scores: [1,0,2,1,1] }
+    ]
+  },
+  {
+    text: "腸の調子はどうですか？",
+    options: [
+      { text: "便秘気味・お腹が張ることが多い", scores: [2,0,1,2,0] },
+      { text: "下痢気味・お腹が弱い", scores: [0,2,1,0,1] },
+      { text: "お腹の調子は良い", scores: [0,0,0,0,1] },
+      { text: "波がある・食べ物によって変わる", scores: [1,1,1,1,1] },
+      { text: "あまり意識したことがない", scores: [1,1,0,1,1] }
+    ]
+  },
+  {
+    text: "外食やコンビニ食について",
+    options: [
+      { text: "週4日以上外食やコンビニに頼る", scores: [2,1,0,1,1] },
+      { text: "週2〜3回程度", scores: [1,1,0,0,1] },
+      { text: "ほぼ自炊している", scores: [0,0,1,0,0] },
+      { text: "自炊してるけど偏りがある", scores: [1,0,1,1,0] },
+      { text: "忙しくて食事が不規則", scores: [1,1,0,1,2] }
+    ]
+  },
+  {
+    text: "おうちでのスキンケア、今どんな状態ですか？",
+    options: [
+      { text: "洗顔と保湿くらいしかしていない", scores: [0,0,2,1,1] },
+      { text: "色々試してるけど効果を感じない", scores: [0,1,1,0,2] },
+      { text: "サプリや美容ドリンクも取り入れている", scores: [0,0,1,1,1] },
+      { text: "食事でも美肌を意識している", scores: [0,0,0,2,1] },
+      { text: "特に何もしていない", scores: [1,1,1,1,1] }
+    ]
+  },
+  {
+    text: "運動習慣はありますか？",
+    options: [
+      { text: "ほぼ運動しない・デスクワーク中心", scores: [3,0,0,1,0] },
+      { text: "たまにウォーキング程度", scores: [1,0,0,1,0] },
+      { text: "週2〜3回運動している", scores: [0,1,0,0,1] },
+      { text: "運動してるのに体型が変わらない", scores: [0,2,0,0,2] },
+      { text: "激しい運動が好き", scores: [0,1,0,0,1] }
+    ]
+  },
+  {
+    text: "一番叶えたい目標は？",
+    options: [
+      { text: "体重を落としてスッキリしたい", scores: [3,0,0,0,1] },
+      { text: "むくみをとって軽くなりたい", scores: [0,0,0,3,1] },
+      { text: "肌トラブルをなくしてキレイな肌に", scores: [0,3,0,0,1] },
+      { text: "透明感・ツヤ・若見えしたい", scores: [0,0,3,0,1] },
+      { text: "全部まとめて根本から変わりたい", scores: [1,1,1,1,3] }
+    ]
+  }
+];
+
+const types = [
+  {
+    emoji: "🔥",
+    label: "代謝アップ型",
+    name: "代謝アップ型",
+    desc: "あなたは食事量よりも代謝の低下が体型の悩みの根本。糖質や炭水化物の摂り方を見直し、体の内側から燃えやすい体質へシフトすることが鍵です。食べ方を変えるだけで、体は確実に応えてくれます。",
+    goals: {
+      diet: {
+        eat: ["もち麦・玄米（白米より血糖値が上がりにくい）", "鶏むね肉・卵・豆腐（たんぱく質をしっかり）", "生姜・唐辛子・シナモン（体を温める）", "緑茶・ルイボスティー"],
+        avoid: ["白パン・白米の食べ過ぎ", "夜の炭水化物の大量摂取", "清涼飲料水・果糖の多いジュース", "食後すぐ座る・横になる"],
+        care: ["食後15分のウォーキングを習慣に", "朝一杯の白湯で代謝スイッチON", "食事は1日3食・間食をなくす", "湯船に浸かって体を温める"]
+      },
+      skin: {
+        eat: ["ビタミンB群（豚肉・納豆・卵）で肌代謝UP", "亜鉛（牡蠣・ナッツ）でターンオーバーを整える", "緑黄色野菜でβカロテンを補う"],
+        avoid: ["砂糖・精製糖質の過剰摂取（肌の糖化の原因）", "アルコールの飲みすぎ"],
+        care: ["洗顔後すぐ保湿・時間を置かない", "週1回のピーリングでターンオーバーを促進", "蒸しタオルで毛穴ケア"]
+      }
+    }
+  },
+  {
+    emoji: "💧",
+    label: "デトックス型",
+    name: "デトックス型",
+    desc: "あなたの体は老廃物や余分な水分を溜め込みやすいタイプ。腸内環境と血流を整え、体の内側から流すことが最優先。食べ物と日々のケアで、驚くほど体が軽くなります。",
+    goals: {
+      diet: {
+        eat: ["発酵食品（納豆・味噌・ヨーグルト）毎日を目標に", "食物繊維（海藻・きのこ・ごぼう）でデトックス", "カリウム豊富な食材（バナナ・アボカド・ほうれん草）", "ハーブティー（ダンデライオン・ネトル）"],
+        avoid: ["塩分の多い加工食品・インスタント食品", "冷たい飲み物の飲みすぎ", "アルコール・カフェインの過剰摂取"],
+        care: ["朝起きたら白湯を一杯飲む", "食物繊維は毎食意識して摂る", "腸活サプリ（乳酸菌・酵素）を検討"]
+      },
+      skin: {
+        eat: ["ビタミンC（パプリカ・ブロッコリー・キウイ）", "抗酸化食材（ブルーベリー・トマト・緑茶）", "水を1日1.5L以上飲む"],
+        avoid: ["油っこいもの・揚げ物の連続摂取", "砂糖の多いスイーツ・お菓子"],
+        care: ["洗顔は優しく・こすらない", "蒸しタオルで血行促進", "リンパマッサージを入浴後に習慣化"]
+      }
+    }
+  },
+  {
+    emoji: "✨",
+    label: "美肌再生型",
+    name: "美肌再生型",
+    desc: "あなたの肌が求めているのは「再生のための栄養」。スキンケアを変える前に、食べるもので肌の土台を作ることが先決。内側から輝く肌は、食卓から生まれます。",
+    goals: {
+      diet: {
+        eat: ["コラーゲンの材料（豚足・手羽先・鮭）", "ビタミンC（レモン・パプリカ・イチゴ）を毎食", "良質な脂（アボカド・えごま油・青魚）", "大豆イソフラボン（豆腐・豆乳）"],
+        avoid: ["砂糖・糖質の摂りすぎ（コラーゲン破壊の原因）", "酸化した油（古い揚げ物・古いナッツ）", "添加物の多い加工食品"],
+        care: ["コラーゲン生成を助けるビタミンCサプリ", "食後に緑茶（抗酸化）", "週2〜3回は青魚を食卓に"]
+      },
+      skin: {
+        eat: ["セラミド（こんにゃく・米・小麦）で肌バリアを強化", "ビタミンE（ナッツ・アボカド）で酸化防止", "亜鉛（牡蠣・レバー）で肌の修復力UP"],
+        avoid: ["紫外線対策ゼロ（食べても外部ケアが大切）", "睡眠不足（成長ホルモンが分泌されず再生できない）"],
+        care: ["日焼け止めは毎日欠かさず", "夜のスキンケアに美容オイルをプラス", "睡眠前のスマホをやめて肌再生タイムを確保"]
+      }
+    }
+  },
+  {
+    emoji: "🌿",
+    label: "腸活・整え型",
+    name: "腸活・整え型",
+    desc: "腸は第二の脳。あなたの肌荒れや体型の悩みの多くは、腸内環境の乱れからきているかもしれません。腸を整えることで、肌も体型もドミノ倒しのように改善していきます。",
+    goals: {
+      diet: {
+        eat: ["発酵食品を毎日（ぬか漬け・キムチ・ヨーグルト）", "食物繊維（水溶性：わかめ・非水溶性：ごぼう両方）", "オリゴ糖（バナナ・玉ねぎ）で善玉菌を育てる", "温かいスープ・汁物で腸を温める"],
+        avoid: ["抗菌・抗生物質系食品の連続摂取", "添加物・防腐剤の多い食品", "食事の時間がバラバラ（腸のリズムが乱れる）"],
+        care: ["毎朝同じ時間に食事を取る", "腸活サプリ（乳酸菌・ビフィズス菌）を3ヶ月継続", "腹巻きで腸を温める"]
+      },
+      skin: {
+        eat: ["腸が整うと肌荒れが減る。まず腸活を3週間続ける", "ビオチン（卵・ナッツ）で皮膚のバリア機能強化", "水を1日1.5L・白湯もOK"],
+        avoid: ["乳製品の取りすぎ（肌荒れの原因になることも）", "小麦グルテンを一時的に控えてみる"],
+        care: ["腸マッサージ（時計回りにやさしくさする）", "入浴中に腹部を温める", "朝のプロバイオティクス習慣"]
+      }
+    }
+  },
+  {
+    emoji: "💎",
+    label: "トータルケア型",
+    name: "トータルケア型",
+    desc: "あなたは体型・肌・体質、すべてに同時にアプローチする総合ケアが必要なタイプ。一つを変えるより、食事・おうちケア・サロンの三本柱で取り組むことで、短期間で別人のような変化を実感できます。",
+    goals: {
+      diet: {
+        eat: ["タンパク質（毎食手のひら1枚分が目標）", "野菜・海藻・きのこを毎食必ず", "発酵食品を毎日・腸から整える", "水1.5L・白湯・ハーブティーを組み合わせ"],
+        avoid: ["超加工食品・コンビニスイーツの毎日摂取", "食事を抜く（代謝が落ちる）", "アルコール・砂糖の過剰摂取"],
+        care: ["週1回の食事記録で傾向をつかむ", "サプリはビタミンC・D・亜鉛の3つから", "月に1度はリセット週間を設ける"]
+      },
+      skin: {
+        eat: ["美肌の三本柱：ビタミンC・コラーゲン・セラミド", "抗酸化食材を毎日（トマト・緑茶・ベリー）", "良質な睡眠（肌再生は夜中に起きる）"],
+        avoid: ["日焼け対策をさぼる", "睡眠不足・スマホ夜更かし", "糖質過多（肌の糖化を防ぐ）"],
+        care: ["スキンケアは夜に力を入れる", "週1回のパック・フェイシャルマッサージ", "まずは2週間・同じケアを続けてみる"]
+      }
+    }
+  }
+];
+
+let current = 0;
+let scores = [0,0,0,0,0];
+let selected = null;
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('qNumber').textContent = `Question ${String(current+1).padStart(2,'0')}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('progressText').textContent = `Q${current+1} / ${questions.length}`;
+  const pct = Math.round(((current+1)/questions.length)*100);
+  document.getElementById('progressPercent').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  const letters = ['A','B','C','D','E'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick = () => selectOption(i, btn);
+    wrap.appendChild(btn);
+  });
+
+  selected = null;
+  document.getElementById('btnNext').classList.remove('active');
+
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.4s ease forwards';
+}
+
+function selectOption(index, btn) {
+  document.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selected = index;
+  document.getElementById('btnNext').classList.add('active');
+}
+
+function nextQuestion() {
+  if (selected === null) return;
+  const optScores = questions[current].options[selected].scores;
+  optScores.forEach((s, i) => scores[i] += s);
+
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizSection').style.display = 'none';
+  document.getElementById('headerSection').style.display = 'none';
+
+  const maxScore = Math.max(...scores);
+  const typeIndex = scores.indexOf(maxScore);
+  const type = types[typeIndex];
+  const typeRecommends = [
+    "🔥 おすすめ施術：ヨサ（ハーブサウナ）・スカルプト・脂肪冷却",
+    "💧 おすすめ施術：ヨサ（ハーブサウナ）・アロマリンパマッサージ",
+    "✨ おすすめ施術：美肌再生プロジェクト・トリプルエクソソーム注射",
+    "🌿 おすすめ施術：アロマリンパマッサージ・キャビテーション＆ラジオ波",
+    "💎 おすすめ施術：複合プログラム（カウンセリングからスタート）"
+  ];
+
+  const makeGoalContent = (goal, id) => `
+    <div class="goal-content ${id === 'diet' ? 'active' : ''}" id="content-${id}">
+      <div class="food-grid">
+        <div class="food-card">
+          <div class="food-card-label">◎ 積極的に食べたいもの</div>
+          <ul class="food-list">
+            ${goal.eat.map(e => `<li>${e}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="food-card" style="border-color:rgba(192,57,43,0.2)">
+          <div class="food-card-label" style="color:#c0392b">△ 控えたいもの</div>
+          <ul class="avoid-list" style="margin-top:0">
+            ${goal.avoid.map(a => `<li>${a}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+      <div class="result-section-title" style="margin-top:16px">おうちケアのポイント</div>
+      <ul class="care-list">
+        ${goal.care.map(c => `<li>${c}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+
+  const resultHtml = `
+    <div class="result-header">
+      <span class="result-badge">${type.emoji}</span>
+      <div class="result-type">Your Type</div>
+      <div class="result-name">${type.name}</div>
+      <div class="divider"></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-section-title">診断結果</div>
+      <p class="result-desc">${type.desc}</p>
+    </div>
+
+    <div class="result-card">
+      <div class="result-section-title">目標別アドバイス</div>
+      <div class="goal-tabs">
+        <button class="goal-tab active" onclick="switchTab('diet', this)">🥗 ダイエット</button>
+        <button class="goal-tab" onclick="switchTab('skin', this)">✨ 美肌</button>
+      </div>
+      ${makeGoalContent(type.goals.diet, 'diet')}
+      ${makeGoalContent(type.goals.skin, 'skin')}
+    </div>
+
+    <div class="cta-card">
+      <div class="cta-title">サロンでさらに加速させる</div>
+      <p class="cta-text" style="margin-bottom:12px">食事とおうちケアで土台を作ったら、<br>Blue Starの施術で結果を一気に引き上げましょう。</p>
+      <p class="cta-text" style="font-size:14px;color:rgba(245,237,224,0.75);margin-bottom:20px">${typeRecommends[typeIndex]}</p>
+      <a href="https://lin.ee/9UFyaOL" class="btn-cta">LINEで相談する</a>
+    </div>
+
+    <button class="btn-retry" onclick="retry()">もう一度診断する</button>
+  `;
+
+  const resultSection = document.getElementById('resultSection');
+  resultSection.innerHTML = resultHtml;
+  resultSection.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.goal-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.goal-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('content-' + id).classList.add('active');
+}
+
+function retry() {
+  current = 0;
+  scores = [0,0,0,0,0];
+  selected = null;
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('headerSection').style.display = 'block';
+  document.getElementById('quizSection').style.display = 'block';
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

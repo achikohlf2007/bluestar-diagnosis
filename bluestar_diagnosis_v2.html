@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あなたに合う施術診断 | Blue Star</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1208;
+    --deep: #231a0a;
+    --brown: #7a4020;
+    --accent: #c0392b;
+    --beige: #d4b896;
+    --gold: #c9a060;
+    --light: #f5ede0;
+    --muted: rgba(212,184,150,0.6);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    background: #1a1208 !important;
+  }
+
+  body {
+    background: #1a1208 !important;
+    color: #f5ede0 !important;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 60%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 65% 85%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(2px 2px at 75% 40%, rgba(192,57,43,0.2) 0%, transparent 100%),
+      radial-gradient(2px 2px at 25% 55%, rgba(212,184,150,0.25) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 60px 0 40px;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 6vw, 38px);
+    font-weight: 300;
+    line-height: 1.4;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s ease forwards;
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 28px auto;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s ease forwards;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s ease forwards;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--brown), var(--accent));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* Question card */
+  .question-card {
+    background: linear-gradient(145deg, #2a1a08, #1a1005);
+    border: 1px solid rgba(192,57,43,0.25);
+    border-radius: 16px;
+    padding: 36px 28px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .q-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.7;
+    margin-bottom: 28px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--light);
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(192,57,43,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .option:hover::before,
+  .option.selected::before { opacity: 1; }
+
+  .option:hover,
+  .option.selected {
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .option.selected {
+    background: rgba(192,57,43,0.15);
+  }
+
+  .option-letter {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgba(74,143,232,0.5);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    font-size: 11px;
+    margin-right: 12px;
+    color: var(--accent);
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+
+  /* Next button */
+  .btn-next {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--brown), var(--accent));
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .btn-next.active {
+    opacity: 1;
+    pointer-events: auto;
+    box-shadow: 0 8px 30px rgba(192,57,43,0.3);
+  }
+
+  .btn-next.active:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(192,57,43,0.4);
+  }
+
+  /* Result */
+  .result-wrap {
+    display: none;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .result-header {
+    text-align: center;
+    padding: 20px 0 36px;
+  }
+
+  .result-badge {
+    font-size: 64px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .result-type {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .result-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 7vw, 44px);
+    font-weight: 300;
+    margin-bottom: 8px;
+  }
+
+  .result-card {
+    background: linear-gradient(145deg, #2a1a08, #1a1005);
+    border: 1px solid rgba(192,57,43,0.25);
+    border-radius: 16px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+  }
+
+  .result-section-title {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .result-desc {
+    font-size: 15px;
+    line-height: 1.9;
+    color: rgba(232,240,255,0.85);
+    margin-bottom: 24px;
+  }
+
+  .recommend-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .recommend-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    padding: 14px 18px;
+    background: rgba(192,57,43,0.08);
+    border: 1px solid rgba(192,57,43,0.15);
+    border-radius: 8px;
+  }
+
+  .recommend-list li span.tag {
+    font-size: 11px;
+    background: rgba(192,57,43,0.2);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+
+  .lifestyle-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lifestyle-list li {
+    font-size: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    color: rgba(232,240,255,0.75);
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .lifestyle-list li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .cta-card {
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(74,143,232,0.1));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 16px;
+    padding: 32px 28px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .cta-text {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .btn-cta {
+    display: inline-block;
+    padding: 16px 36px;
+    background: linear-gradient(135deg, var(--gold), #e8c56a);
+    border: none;
+    border-radius: 8px;
+    color: var(--navy);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .btn-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(201,168,76,0.4);
+  }
+
+  .btn-retry {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 12px;
+  }
+
+  .btn-retry:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: var(--light);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none; }
+  .fade-out { animation: fadeOut 0.3s ease forwards; }
+  @keyframes fadeOut {
+    to { opacity: 0; transform: translateY(-10px); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header" id="headerSection">
+    <div class="logo">Blue Star × Diagnosis</div>
+    <h1 class="title">あなたに合う<br>施術タイプ診断</h1>
+    <p class="subtitle">10の質問に答えるだけで、<br>あなたの内側が求めているケアが見えてきます。</p>
+    <div class="divider"></div>
+    <p class="subtitle">今のあなたに正直に答えてください。</p>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quizSection">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressText">Q1 / 10</span>
+        <span id="progressPercent">10%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:10%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="q-number" id="qNumber">Question 01</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsWrap"></div>
+    </div>
+
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">次の質問へ</button>
+  </div>
+
+  <!-- Result -->
+  <div class="result-wrap" id="resultSection"></div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: "今の自分の体、どんな言葉が一番しっくりきますか？",
+    options: [
+      { text: "なんとなく重い、むくんでいる気がする", scores: [2,1,0,1,0] },
+      { text: "疲れが抜けない、だるさが続いている", scores: [0,2,0,2,1] },
+      { text: "肌がくすんでいる、老化が気になる", scores: [0,0,2,1,1] },
+      { text: "全体的に整っていない感じがする", scores: [1,1,1,2,0] },
+      { text: "もっと根本から変わりたい", scores: [1,0,1,0,3] }
+    ]
+  },
+  {
+    text: "美容やケアにかける時間、今どんな気持ちで向き合っていますか？",
+    options: [
+      { text: "効果をしっかり出したい、結果重視", scores: [3,0,1,0,2] },
+      { text: "リラックスしながらケアしたい", scores: [0,3,0,2,0] },
+      { text: "科学的・最新のアプローチに興味がある", scores: [1,0,3,0,2] },
+      { text: "内側からじっくり整えたい", scores: [0,2,1,3,0] },
+      { text: "何から始めればいいかわからない", scores: [1,1,1,1,2] }
+    ]
+  },
+  {
+    text: "気になる体の部位やお悩みは？",
+    options: [
+      { text: "お腹周り・太もも・二の腕など、部分的な脂肪", scores: [3,0,0,0,1] },
+      { text: "全身のむくみ・冷え・重だるさ", scores: [0,3,0,1,1] },
+      { text: "顔のくすみ・シワ・たるみ", scores: [0,0,3,1,1] },
+      { text: "体全体のバランスが気になる", scores: [1,1,1,3,1] },
+      { text: "全部気になる（笑）", scores: [1,1,1,1,3] }
+    ]
+  },
+  {
+    text: "日常生活で当てはまるものは？",
+    options: [
+      { text: "デスクワークが多く、体を動かす機会が少ない", scores: [2,1,0,1,0] },
+      { text: "ストレスが多く、体に溜め込みがち", scores: [0,2,1,2,1] },
+      { text: "紫外線や乾燥など、外的ダメージが気になる", scores: [0,0,3,1,0] },
+      { text: "睡眠が浅い、疲れが取れにくい", scores: [0,2,0,3,1] },
+      { text: "体型・健康・美容、全部まとめて改善したい", scores: [1,1,1,1,3] }
+    ]
+  },
+  {
+    text: "理想の施術のイメージに近いのは？",
+    options: [
+      { text: "機械の力で脂肪に直接アプローチしたい", scores: [3,0,0,0,1] },
+      { text: "香りと温熱で体の内側から温まりたい", scores: [0,3,0,1,0] },
+      { text: "最先端の美容成分を肌に届けたい", scores: [0,0,3,0,1] },
+      { text: "プロの手技で全身ほぐしてもらいたい", scores: [0,1,0,3,1] },
+      { text: "複数のアプローチを組み合わせてほしい", scores: [1,1,1,1,3] }
+    ]
+  },
+  {
+    text: "ケアをした後、どんな自分になりたいですか？",
+    options: [
+      { text: "引き締まったボディラインになりたい", scores: [3,0,0,0,1] },
+      { text: "デトックスされてスッキリした感覚になりたい", scores: [0,3,0,1,0] },
+      { text: "透明感のある若々しい肌になりたい", scores: [0,0,3,0,1] },
+      { text: "内側から整って、心身ともに軽くなりたい", scores: [0,1,0,3,1] },
+      { text: "全部！別人みたいになりたい", scores: [1,1,1,1,3] }
+    ]
+  },
+  {
+    text: "今、自分に一番かけてあげたいものは？",
+    options: [
+      { text: "集中力と効果、結果を出す時間", scores: [3,0,1,0,1] },
+      { text: "デトックスと浄化の時間", scores: [0,3,0,1,0] },
+      { text: "再生と修復の時間", scores: [0,0,3,1,1] },
+      { text: "静かにゆっくり整える時間", scores: [0,1,0,3,1] },
+      { text: "とにかく変わるための本気の時間", scores: [1,0,1,0,3] }
+    ]
+  },
+  {
+    text: "ダイエットや体型管理について、どう思っていますか？",
+    options: [
+      { text: "今すぐ結果を出したい、部分痩せしたい", scores: [3,0,0,0,2] },
+      { text: "体の内側から代謝を上げていきたい", scores: [1,3,0,1,1] },
+      { text: "体型より、肌や健康状態が気になる", scores: [0,0,2,2,1] },
+      { text: "焦らずじっくり体質改善したい", scores: [0,2,0,3,1] },
+      { text: "全部まとめてアプローチしたい", scores: [1,1,1,1,3] }
+    ]
+  },
+  {
+    text: "サロンに求めるものは？",
+    options: [
+      { text: "確かな技術と結果", scores: [2,0,1,0,2] },
+      { text: "癒しと安らぎ", scores: [0,2,0,2,0] },
+      { text: "最新の美容情報とトリートメント", scores: [0,0,3,0,2] },
+      { text: "自分に寄り添ってくれる空間", scores: [0,1,0,3,1] },
+      { text: "全てを任せられる場所", scores: [1,1,1,1,3] }
+    ]
+  },
+  {
+    text: "今の自分に一番近い言葉は？",
+    options: [
+      { text: "変えたい、結果を出したい", scores: [3,0,0,0,2] },
+      { text: "解放したい、流したい", scores: [0,3,0,1,0] },
+      { text: "蘇りたい、輝きたい", scores: [0,0,3,0,2] },
+      { text: "整えたい、戻りたい", scores: [0,1,0,3,1] },
+      { text: "全部、本気で変わりたい", scores: [1,1,1,1,3] }
+    ]
+  }
+];
+
+const types = [
+  {
+    emoji: "🔥",
+    label: "燃焼型",
+    name: "燃焼型",
+    desc: "あなたは今、体の変化を強く望んでいます。結果にこだわり、確かなアプローチで部分的な脂肪や体型の変化を求めているタイプ。内側に秘めたエネルギーを解放するとき、体は劇的に変わります。",
+    treatments: [
+      { name: "脂肪冷却", tag: "最おすすめ" },
+      { name: "スカルプト（EMSボディ）", tag: "おすすめ" },
+      { name: "キャビテーション＆ラジオ波", tag: "相性◎" },
+    ],
+    lifestyle: [
+      "施術後は水分をしっかり摂る",
+      "週1〜2回の継続がカギ",
+      "部分集中コースからスタートがおすすめ",
+    ]
+  },
+  {
+    emoji: "🌿",
+    label: "デトックス型",
+    name: "デトックス型",
+    desc: "あなたの体は今、解放を求めています。溜め込んだ疲れや老廃物を流し、内側からスッキリすることで本来の軽やかさを取り戻せるタイプ。香りと温熱があなたを本来の自分に戻します。",
+    treatments: [
+      { name: "ヨサ（ハーブサウナ）", tag: "最おすすめ" },
+      { name: "アロマリンパマッサージ", tag: "おすすめ" },
+      { name: "キャビテーション＆ラジオ波", tag: "相性◎" },
+    ],
+    lifestyle: [
+      "施術前後の水分補給を意識して",
+      "月2〜3回のデトックス習慣がおすすめ",
+      "ヨサ＋リンパの組み合わせが特に効果的",
+    ]
+  },
+  {
+    emoji: "✨",
+    label: "再生型",
+    name: "再生型",
+    desc: "あなたの肌は今、再生の時を迎えています。年齢とともに変化する肌に、最先端の美容成分でアプローチ。内側から輝きを取り戻し、本来の美しさを超えていくタイプです。",
+    treatments: [
+      { name: "美肌再生プロジェクト", tag: "最おすすめ" },
+      { name: "トリプルエクソソーム", tag: "おすすめ" },
+      { name: "フェイシャル", tag: "相性◎" },
+    ],
+    lifestyle: [
+      "UV対策と保湿ケアを日々継続して",
+      "施術間隔は4週間が目安",
+      "内側からのケア（栄養・睡眠）もセットで",
+    ]
+  },
+  {
+    emoji: "🧘",
+    label: "整え型",
+    name: "整え型",
+    desc: "あなたは今、心と体の調和を求めています。外見だけでなく内側のバランスを整えることで、本来の自分を取り戻すタイプ。穏やかに、でも確実に、あなたらしい美しさが戻ってきます。",
+    treatments: [
+      { name: "アロマリンパマッサージ", tag: "最おすすめ" },
+      { name: "ヨサ（ハーブサウナ）", tag: "おすすめ" },
+      { name: "フェイシャル", tag: "相性◎" },
+    ],
+    lifestyle: [
+      "施術後はゆっくり休む時間を確保して",
+      "定期的なメンテナンスで体質改善を",
+      "無理のないペースが長続きのコツ",
+    ]
+  },
+  {
+    emoji: "💎",
+    label: "本気変革型",
+    name: "本気変革型",
+    desc: "あなたは今、本気で変わる覚悟ができています。体型・肌・体質、あらゆる面から同時にアプローチし、別人のような変化を実感できるタイプ。Blue Starの全力があなたの変革を支えます。",
+    treatments: [
+      { name: "複合プログラム（全施術）", tag: "最おすすめ" },
+      { name: "脂肪冷却＋美肌再生", tag: "おすすめ" },
+      { name: "ヨサ＋スカルプト", tag: "相性◎" },
+    ],
+    lifestyle: [
+      "定期的な来店スケジュールを組みましょう",
+      "生活習慣の見直しも並行して",
+      "まずはカウンセリングで現状把握から",
+    ]
+  }
+];
+
+let current = 0;
+let scores = [0, 0, 0, 0, 0];
+let selected = null;
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('qNumber').textContent = `Question ${String(current+1).padStart(2,'0')}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('progressText').textContent = `Q${current+1} / ${questions.length}`;
+  const pct = Math.round(((current+1)/questions.length)*100);
+  document.getElementById('progressPercent').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  const letters = ['A','B','C','D','E'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick = () => selectOption(i, btn);
+    wrap.appendChild(btn);
+  });
+
+  selected = null;
+  document.getElementById('btnNext').classList.remove('active');
+
+  // animate
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.4s ease forwards';
+}
+
+function selectOption(index, btn) {
+  document.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selected = index;
+  document.getElementById('btnNext').classList.add('active');
+}
+
+function nextQuestion() {
+  if (selected === null) return;
+
+  // add scores
+  const optScores = questions[current].options[selected].scores;
+  optScores.forEach((s, i) => scores[i] += s);
+
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizSection').style.display = 'none';
+  document.getElementById('headerSection').style.display = 'none';
+
+  const maxScore = Math.max(...scores);
+  const typeIndex = scores.indexOf(maxScore);
+  const type = types[typeIndex];
+
+  const resultHtml = `
+    <div class="result-header">
+      <span class="result-badge">${type.emoji}</span>
+      <div class="result-type">Your Type</div>
+      <div class="result-name">${type.name}</div>
+      <div class="divider"></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-section-title">診断結果</div>
+      <p class="result-desc">${type.desc}</p>
+
+      <div class="result-section-title">あなたにおすすめの施術</div>
+      <ul class="recommend-list">
+        ${type.treatments.map(t => `
+          <li><span class="tag">${t.tag}</span>${t.name}</li>
+        `).join('')}
+      </ul>
+    </div>
+
+    <div class="result-card">
+      <div class="result-section-title">ライフスタイルアドバイス</div>
+      <ul class="lifestyle-list">
+        ${type.lifestyle.map(l => `<li>${l}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="cta-card">
+      <div class="cta-title">あなたの結果をあっこに相談する</div>
+      <p class="cta-text">診断結果をもとに、あなただけのプランを<br>一緒に考えます。まずはLINEでお気軽にどうぞ。</p>
+      <a href="https://lin.ee/9UFyaOL" class="btn-cta">LINEで相談する</a>
+    </div>
+
+    <button class="btn-retry" onclick="retry()">もう一度診断する</button>
+  `;
+
+  const resultSection = document.getElementById('resultSection');
+  resultSection.innerHTML = resultHtml;
+  resultSection.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function retry() {
+  current = 0;
+  scores = [0,0,0,0,0];
+  selected = null;
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('headerSection').style.display = 'block';
+  document.getElementById('quizSection').style.display = 'block';
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+renderQuestion();
+</script>
+</body>
+</html>
